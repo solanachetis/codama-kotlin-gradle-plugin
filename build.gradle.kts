@@ -75,5 +75,9 @@ tasks.test {
         check(nodeModules.dir("codama-kotlin").asFile.isDirectory) { "Run `npm ci` first: the tests need codama-kotlin." }
     }
     providers.gradleProperty("testGradleVersion").orNull?.let { systemProperty("codama.gradleVersion", it) }
-    testLogging { events("passed", "failed", "skipped") }
+    testLogging {
+        events("passed", "failed", "skipped")
+        // The output of the build under test is in the message: on GitHub, the log is all there is.
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
