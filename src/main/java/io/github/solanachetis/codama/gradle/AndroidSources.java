@@ -22,8 +22,10 @@ final class AndroidSources {
             // Before version 9, Android needs the separate Kotlin plugin, which only looks for generated code in the
             // Java folders.
             boolean separateKotlin = project.getPluginManager().hasPlugin("org.jetbrains.kotlin.android");
-            // Added by the separate plugin, and by Android 9 unless its own Kotlin is turned off.
-            boolean hasKotlin = project.getExtensions().findByName("kotlin") != null;
+            // Version 9 has its own Kotlin, unless it is turned off. Before, another plugin may have added this extension
+            // without reading our folders: Kotlin Multiplatform does.
+            boolean hasKotlin = separateKotlin
+                    || (android.getPluginVersion().getMajor() >= 9 && project.getExtensions().findByName("kotlin") != null);
             SourceDirectories.Flat sources =
                     separateKotlin ? variant.getSources().getJava() : variant.getSources().getKotlin();
             if (sources == null || !hasKotlin) {

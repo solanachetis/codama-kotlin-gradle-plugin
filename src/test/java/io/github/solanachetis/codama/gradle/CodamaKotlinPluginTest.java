@@ -131,6 +131,13 @@ class CodamaKotlinPluginTest {
     }
 
     @Test
+    void showsWhyNodeDoesNotStart() throws IOException {
+        build(MEMO, launcher("@echo bad option 1>&2\r\n@exit /b 9\r\n", "#!/bin/sh\necho bad option >&2\nexit 9\n"));
+        String output = fail(TASK);
+        assertTrue(output.contains("does not answer like Node.js: bad option"), output);
+    }
+
+    @Test
     void refusesAnOldNode() throws IOException {
         build(MEMO, launcher("@echo v22.11.0\r\n", "#!/bin/sh\necho v22.11.0\n"));
         String output = fail(TASK);

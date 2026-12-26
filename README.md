@@ -4,22 +4,75 @@ Generates the Kotlin client of a Solana program from its **Codama 2** IDL, each 
 [`codama-kotlin`](https://github.com/solanachetis/codama-kotlin/tree/codama-v2) (branch `codama-v2`), so there is no command
 to type and no generated code to commit.
 
-This is a personal project, not an official Codama or Solana Mobile tool. **Not published yet:** for now it can only be used
-from its sources, as [`example-android`](example-android) does.
+**Unofficial.** A personal project, not made or endorsed by Codama or Solana Mobile. **Trial version:** Codama 2 is still a
+release candidate, and names may still change.
 
-## Use
+**Not released yet:** the steps below will work once version `0.1.0-rc.1` is on JitPack.
 
-Install the generator once, in the root folder of the Android project (Node.js 22.12 or later):
+## Install
 
-```bash
-npm install --save-dev codama@rc github:solanachetis/codama-kotlin#codama-v2
+1. Install the generator once, with Node.js 22.12 or later. In the root folder of the project, create `package.json` if there
+   is none (without it, npm may install in a folder above):
+
+```json
+{ "private": true }
 ```
 
-Then, in the `build.gradle.kts` of the module:
+Next to it, create `.npmrc`. npm 12 needs it, because the generator comes from GitHub:
+
+```ini
+allow-git=root
+```
+
+Then run:
+
+```bash
+npm install --save-dev --allow-git=root codama@rc github:solanachetis/codama-kotlin#codama-v2
+```
+
+Commit `.npmrc`, `package.json` and `package-lock.json`, and add `node_modules/` to `.gitignore`.
+
+2. In `settings.gradle.kts`, tell Gradle where the plugin is. If the file already has a `pluginManagement` block, add the
+   `maven` and `resolutionStrategy` parts to it: there can be only one, at the top of the file.
+
+```kotlin
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.solanachetis") }
+        }
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "io.github.solanachetis.codama-kotlin") {
+                useModule("com.github.solanachetis:codama-kotlin-gradle-plugin:${requested.version}")
+            }
+        }
+    }
+}
+```
+
+3. In the `build.gradle.kts` of the root folder, next to the Android plugin:
 
 ```kotlin
 plugins {
-    id("com.android.application")
+    // ... the plugins that are already there
+    id("io.github.solanachetis.codama-kotlin") version "0.1.0-rc.1" apply false
+}
+```
+
+If the project has a single `build.gradle.kts`, without modules, remove `apply false`, and skip the `plugins` block of the next section.
+
+## Use
+
+In the `build.gradle.kts` of the module:
+
+```kotlin
+plugins {
+    // ... the plugins that are already there
     id("io.github.solanachetis.codama-kotlin")
 }
 
@@ -41,7 +94,10 @@ dependencies {
 Build the app, or run `./gradlew generateMemoCodamaKotlin`. The code goes in the `build` folder; Android Studio finds it after
 the first build.
 
-Several programs can be declared, each with its own `packageName`.
+Several programs can be declared, each with its own `packageName`. A complete app is in [`example-android`](example-android).
+
+An IDL made for Codama 1 has to be converted once: see
+[codama-kotlin](https://github.com/solanachetis/codama-kotlin/tree/codama-v2#quickstart).
 
 ## Settings
 
@@ -70,7 +126,7 @@ Several programs can be declared, each with its own `packageName`.
 - Two modules must not share one `build` folder.
 
 Tried on Windows with Gradle 8.14.3 (Kotlin/JVM), 9.0 and 9.7.1, the Android Gradle plugin 8.12 (with Kotlin 2.2.21) and 9.3,
-and in an app on a Solana Seeker. Not tried on macOS or Linux yet.
+and in an app on a Solana Seeker. On Linux, only the tests were run. Not tried on macOS yet.
 
 ## Tests
 
@@ -83,4 +139,5 @@ They run real Gradle builds with the real generator. `-PtestGradleVersion=8.14.3
 
 ## License
 
-MIT
+MIT, except the IDLs used by the tests and the example. They come from [solana-program](https://github.com/solana-program),
+under the [Apache License 2.0](licenses/Apache-2.0.txt), and were converted to Codama 2. They are not in the published plugin.

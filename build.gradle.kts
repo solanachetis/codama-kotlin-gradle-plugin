@@ -1,8 +1,18 @@
 plugins {
     `java-gradle-plugin`
+    `maven-publish`
 }
 
-group = "io.github.solanachetis"
+// JitPack builds from a tag and says under which coordinates it serves the result.
+val jitpack = System.getenv("JITPACK") == "true"
+if (jitpack) {
+    group = System.getenv("GROUP")
+    version = System.getenv("VERSION")
+} else {
+    group = "io.github.solanachetis"
+}
+
+java { withSourcesJar() }
 
 // Written in Java on purpose: a Kotlin plugin is tied to the Kotlin version that each Gradle version embeds.
 tasks.withType<JavaCompile>().configureEach {
@@ -21,11 +31,32 @@ dependencies {
 }
 
 gradlePlugin {
+    // JitPack renames everything when a build publishes more than one artifact, and Gradle would not find the marker that
+    // links the id to the plugin. So only the plugin goes there: the README shows how to link the id.
+    isAutomatedPublishing = !jitpack
     plugins.create("codamaKotlin") {
         id = "io.github.solanachetis.codama-kotlin"
         implementationClass = "io.github.solanachetis.codama.gradle.CodamaKotlinPlugin"
         displayName = "codama-kotlin"
         description = "Generates Kotlin clients for Solana programs from Codama 2 IDLs during the build."
+    }
+}
+
+publishing {
+    if (jitpack) publications.create<MavenPublication>("release") { from(components["java"]) }
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name = "codama-kotlin Gradle plugin"
+            description = "Generates Kotlin clients for Solana programs from Codama 2 IDLs during the build. Unofficial."
+            url = "https://github.com/solanachetis/codama-kotlin-gradle-plugin"
+            licenses {
+                license {
+                    name = "MIT License"
+                    url = "https://opensource.org/license/mit"
+                }
+            }
+            scm { url = "https://github.com/solanachetis/codama-kotlin-gradle-plugin" }
+        }
     }
 }
 

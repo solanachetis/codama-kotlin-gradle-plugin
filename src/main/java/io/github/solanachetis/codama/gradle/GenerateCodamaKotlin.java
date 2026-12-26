@@ -34,7 +34,7 @@ import org.gradle.process.ExecResult;
 public abstract class GenerateCodamaKotlin extends DefaultTask {
 
     static final String INSTALL_COMMAND =
-            "npm install --save-dev codama@rc github:solanachetis/codama-kotlin#codama-v2";
+            "npm install --save-dev --allow-git=root codama@rc github:solanachetis/codama-kotlin#codama-v2";
 
     private static final Pattern NODE_VERSION = Pattern.compile("v(\\d+)\\.(\\d+)\\..*");
     private static final Pattern PACKAGE_VERSION = Pattern.compile("\"version\"\\s*:\\s*\"([^\"]+)\"");
@@ -124,10 +124,11 @@ public abstract class GenerateCodamaKotlin extends DefaultTask {
 
     private void checkNode() {
         // Launchers such as version managers may write warnings on the other stream.
-        String text = run(List.of("--version")).standardOutput;
+        Output answer = run(List.of("--version"));
+        String text = answer.standardOutput;
         Matcher version = NODE_VERSION.matcher(text);
         if (!version.matches()) {
-            throw new GradleException("'" + getNodeExecutable().get() + "' does not answer like Node.js: " + text);
+            throw new GradleException("'" + getNodeExecutable().get() + "' does not answer like Node.js: " + answer.text);
         }
         int major = Integer.parseInt(version.group(1));
         int minor = Integer.parseInt(version.group(2));
