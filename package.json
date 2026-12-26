@@ -1,0 +1,9 @@
+{
+  "name": "codama-kotlin-gradle-plugin-tests",
+  "description": "The generator that the tests and the example run. Not published.",
+  "private": true,
+  "devDependencies": {
+    "codama": "2.0.0-rc.1",
+    "codama-kotlin": "github:solanachetis/codama-kotlin#c2341256e6d3327eb4d69320f1b5d86131ca74aa"
+  }
+}
