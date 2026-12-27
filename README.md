@@ -7,8 +7,6 @@ to type and no generated code to commit.
 **Unofficial.** A personal project, not made or endorsed by Codama or Solana Mobile. **Trial version:** Codama 2 is still a
 release candidate, and names may still change.
 
-**Not released yet:** the steps below will work once version `0.1.0-rc.1` is on JitPack.
-
 ## Install
 
 1. Install the generator once, with Node.js 22.12 or later. In the root folder of the project, create `package.json` if there
