@@ -126,7 +126,10 @@ An IDL made for Codama 1 has to be converted once: see
 - Two modules must not share one `build` folder.
 
 Tried on Windows with Gradle 8.14.3 (Kotlin/JVM), 9.0 and 9.7.1, the Android Gradle plugin 8.12 (with Kotlin 2.2.21) and 9.3,
-and in an app on a Solana Seeker. On Linux, only the tests were run. Not tried on macOS yet.
+and in an app on a Solana Seeker. On Linux, the tests pass and the example app builds.
+
+**macOS is not supported for now:** on GitHub's machines, 4 of the 17 tests failed in each of two runs, not always the same
+ones. The cause is not known yet.
 
 ## Tests
 
