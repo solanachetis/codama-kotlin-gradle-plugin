@@ -58,7 +58,7 @@ pluginManagement {
 ```kotlin
 plugins {
     // ... the plugins that are already there
-    id("io.github.solanachetis.codama-kotlin") version "0.1.0-rc.1" apply false
+    id("io.github.solanachetis.codama-kotlin") version "0.1.0-rc.2" apply false
 }
 ```
 
