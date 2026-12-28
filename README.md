@@ -1,6 +1,6 @@
 # codama-kotlin Gradle plugin
 
-Generates the Kotlin client of a Solana program from its **Codama 2** IDL, each time the app is built. It runs
+Generates the Kotlin client of a Solana program from its **Codama 2** or **Anchor** IDL, each time the app is built. It runs
 [`codama-kotlin`](https://github.com/solanachetis/codama-kotlin/tree/codama-v2) (branch `codama-v2`), so there is no command
 to type and no generated code to commit.
 
@@ -94,6 +94,11 @@ the first build.
 
 Several programs can be declared, each with its own `packageName`. A complete app is in [`example-android`](example-android).
 
+The IDL can be the file that Anchor made (0.30 or later, or the older format): the setting is the same, and there is nothing to
+convert. The generator does it with the official `@codama/nodes-from-anchor`. An IDL older than Anchor 0.30 has to say the address
+of the program: add `"metadata": { "address": "<program id>" }` if it is missing. If you installed the generator before it read
+Anchor IDLs, run the `npm install` command above again.
+
 An IDL made for Codama 1 has to be converted once: see
 [codama-kotlin](https://github.com/solanachetis/codama-kotlin/tree/codama-v2#quickstart).
 
@@ -113,7 +118,9 @@ An IDL made for Codama 1 has to be converted once: see
 
 ## Limits
 
-- Codama 2 IDLs only, and Codama 2 is still a release candidate. See also the
+- An Anchor IDL is converted as it is. If the program needs its own Codama visitors, for example to add the PDAs that an old
+  Anchor IDL lacks, prepare a Codama 2 IDL first with `readIdl` of the generator, and give the result to the plugin.
+- Codama 2 is still a release candidate. See also the
   [limits of the generator](https://github.com/solanachetis/codama-kotlin/tree/codama-v2#current-limits-honest-list).
 - Each program has its own copy of `DataIo.kt`: the `--runtime-package` option of the generator is not available yet.
 - Android apps, Android libraries and Kotlin/JVM modules. Not Kotlin Multiplatform.
@@ -140,5 +147,5 @@ They run real Gradle builds with the real generator. `-PtestGradleVersion=8.14.3
 
 ## License
 
-MIT, except the IDLs used by the tests and the example. They come from [solana-program](https://github.com/solana-program),
+MIT, except the memo and token IDLs used by the tests and the example. They come from [solana-program](https://github.com/solana-program),
 under the [Apache License 2.0](licenses/Apache-2.0.txt), and were converted to Codama 2. They are not in the published plugin.

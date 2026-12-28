@@ -76,6 +76,41 @@ class CodamaKotlinPluginTest {
     }
 
     @Test
+    void compilesTheClientOfAnAnchorIdlWithoutConvertingItFirst() throws IOException {
+        copy("counter.anchor.json");
+        build(MEMO.replace("memo.json", "counter.anchor.json").replace("com.example.memo", "com.example.counter"));
+        write("src/main/kotlin/App.kt", """
+                import com.example.counter.accounts.Counter
+                import com.example.counter.instructions.*
+                import com.example.counter.pdas.findCounterPda
+                import com.solana.publickey.SolanaPublicKey
+
+                fun setCount(authority: SolanaPublicKey, counter: SolanaPublicKey) =
+                    setCountInstruction(counter = counter, authority = authority, count = 1uL)
+                val find = ::findCounterPda
+                fun count(counter: Counter): ULong = counter.count
+                """);
+        assertEquals(TaskOutcome.SUCCESS, run("compileKotlin").task(":compileKotlin").getOutcome());
+
+        String code = Files.readString(generated("com/example/counter/instructions/SetCount.kt"));
+        assertTrue(code.contains("AccountMeta(authority, isSigner = true, isWritable = false)"), code);
+        assertTrue(code.contains("AccountMeta(counter, isSigner = false, isWritable = true)"), code);
+    }
+
+    @Test
+    void generatesAgainWhenNpmChangesAPackageOfTheGenerator() throws IOException {
+        writeBuild(MEMO, "");
+        fakeGenerator("0.2.0");
+        String lock = "{\"packages\": {\"node_modules/@codama/nodes-from-anchor\": {\"version\": \"%s\"}}}";
+        write("node_modules/.package-lock.json", lock.formatted("2.0.0"));
+        run(TASK);
+        assertEquals(TaskOutcome.UP_TO_DATE, run(TASK).task(TASK).getOutcome());
+
+        write("node_modules/.package-lock.json", lock.formatted("2.0.1"));
+        assertEquals(TaskOutcome.SUCCESS, run(TASK).task(TASK).getOutcome());
+    }
+
+    @Test
     void generatesAgainWhenTheIdlChanges() throws IOException {
         run(TASK);
         Path idl = project.resolve("idl/memo.json");

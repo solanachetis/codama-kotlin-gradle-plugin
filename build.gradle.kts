@@ -38,7 +38,7 @@ gradlePlugin {
         id = "io.github.solanachetis.codama-kotlin"
         implementationClass = "io.github.solanachetis.codama.gradle.CodamaKotlinPlugin"
         displayName = "codama-kotlin"
-        description = "Generates Kotlin clients for Solana programs from Codama 2 IDLs during the build."
+        description = "Generates Kotlin clients for Solana programs from Codama 2 or Anchor IDLs during the build."
     }
 }
 
@@ -47,7 +47,7 @@ publishing {
     publications.withType<MavenPublication>().configureEach {
         pom {
             name = "codama-kotlin Gradle plugin"
-            description = "Generates Kotlin clients for Solana programs from Codama 2 IDLs during the build. Unofficial."
+            description = "Generates Kotlin clients for Solana programs from Codama 2 or Anchor IDLs during the build. Unofficial."
             url = "https://github.com/solanachetis/codama-kotlin-gradle-plugin"
             licenses {
                 license {

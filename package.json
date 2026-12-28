@@ -4,6 +4,6 @@
   "private": true,
   "devDependencies": {
     "codama": "2.0.0-rc.1",
-    "codama-kotlin": "github:solanachetis/codama-kotlin#c2341256e6d3327eb4d69320f1b5d86131ca74aa"
+    "codama-kotlin": "github:solanachetis/codama-kotlin#91343985695337272426038a021141b4db734d2d"
   }
 }

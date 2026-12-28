@@ -7,7 +7,7 @@ import org.gradle.api.provider.Property;
 /** One Solana program to generate a Kotlin client for. */
 public interface CodamaProgram extends Named {
 
-    /** The Codama 2 IDL of the program. */
+    /** The IDL of the program: Codama 2, or the one that Anchor made. */
     RegularFileProperty getIdl();
 
     /** The Kotlin package of the generated client. Two programs cannot share one. */
